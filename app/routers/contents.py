@@ -10,6 +10,7 @@ from app.schemas.question import QuestionCreate
 from app.repositories.content_repo import create_content, list_contents
 from app.repositories.questions_repo import bulk_create_questions
 from app.services.question_generator import generate_math_questions_from_content
+from app.services.content_summarizer import summarize_content_from_pdf
 
 
 router = APIRouter(
@@ -71,6 +72,10 @@ async def upload_content(topic: str = Form(...), file: UploadFile = File(...)):
 
     # 4) Save generated questions to our question "DB"
     bulk_create_questions(question_creates)
+
+    summary = summarize_content_from_pdf(content.file_path)
+    print("Summary recap for content", content.id)
+    print(summary)
 
     # 5) Response still just returns the content for now
     return content

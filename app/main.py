@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from .routers import health
-from .routers import contents, questions
+from .routers import contents, questions,student
 from app.db.database import engine, Base
 import app.models
 from fastapi.middleware.cors import CORSMiddleware
@@ -33,6 +33,7 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(contents.router)
 app.include_router(questions.router)
+app.include_router(student.router)
 
 
 @app.get("/")
