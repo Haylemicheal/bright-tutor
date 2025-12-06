@@ -1,13 +1,31 @@
 version: "3.9"
 
 services:
+  db:
+    image: postgres:16
+    container_name: bright_tutor_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bright_tutor
+      POSTGRES_USER: bright_tutor
+      POSTGRES_PASSWORD: bright_tutor_password
+    ports:
+      - "5898:5432"
+    volumes:
+      - bright_tutor_db_data:/var/lib/postgresql/data
+
   backend:
     build:
-      context: ./backend
+      context: .
       dockerfile: Dockerfile
-    container_name: adaptive-learning-backend
+    container_name: bright_tutor_backend
+    restart: unless-stopped
+    env_file:
+      - .env
     ports:
       - "8000:8000"
-    env_file:
-      - ./backend/.env
-    restart: unless-stopped
+    depends_on:
+      - db
+
+volumes:
+  bright_tutor_db_data:

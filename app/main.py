@@ -1,12 +1,16 @@
 from fastapi import FastAPI
 from .routers import health
-from .routers import contents, questions, student
+from .routers import contents, questions,student
+from app.db.database import engine, Base
+import app.models
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
-    title="Adaptive Learning API",
+    title="Bright Tutor API",
     version="0.1.0",
 )
+
+Base.metadata.create_all(bind=engine)
 
 origins = [
     "http://localhost:3000",
