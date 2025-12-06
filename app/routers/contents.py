@@ -8,7 +8,7 @@ from app.core.config import UPLOAD_DIR
 from app.schemas.content import Content, ContentCreate
 from app.repositories.content_repo import create_content, list_contents
 
-# from app.services.question_generator import generate_math_questions_from_content
+from app.services.question_generator import generate_math_questions_from_content
 
 
 router = APIRouter(
@@ -43,7 +43,8 @@ async def upload_content(topic: str = Form(...), file: UploadFile = File(...)):
         file_path=file_path,
         original_filename=file.filename,
     )
-    # generate_math_questions_from_content(content.id)
+    questions = generate_math_questions_from_content(content.file_path)
+    print(questions)
     return content
 
 
