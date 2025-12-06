@@ -2,8 +2,6 @@
 import json
 from typing import Any, Dict
 
-from pypdf import PdfReader
-
 from app.prompts.question_generation import MATH_QUESTION_PROMPT_TEMPLATE
 from app.services.ai_client import generate_with_gemini
 
