@@ -1,29 +1,24 @@
-# app/repositories/content_repo.py
-from datetime import datetime
 from typing import List
+from sqlalchemy.orm import Session
 
-from app.schemas.content import Content, ContentCreate
-
-_contents: List[Content] = []
-_next_id = 1
+from app.models.content_model import Content as ContentModel
+from app.schemas.content import Content as ContentSchema, ContentCreate
 
 
 def create_content(
-    data: ContentCreate, file_path: str, original_filename: str
-) -> Content:
-    global _next_id
-
-    content = Content(
-        id=_next_id,
+    db: Session, data: ContentCreate, file_path: str, original_filename: str
+) -> ContentSchema:
+    db_obj = ContentModel(
         topic=data.topic,
         file_path=file_path,
         original_filename=original_filename,
-        uploaded_at=datetime.utcnow(),
     )
-    _contents.append(content)
-    _next_id += 1
-    return content
+    db.add(db_obj)
+    db.commit()
+    db.refresh(db_obj)
+    return ContentSchema.model_validate(db_obj)
 
 
-def list_contents() -> List[Content]:
-    return _contents
+def list_contents(db: Session) -> List[ContentSchema]:
+    rows = db.query(ContentModel).order_by(ContentModel.uploaded_at.desc()).all()
+    return [ContentSchema.model_validate(r) for r in rows]

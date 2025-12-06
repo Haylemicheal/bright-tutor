@@ -1,24 +1,17 @@
-# app/repositories/question_repo.py
-from datetime import datetime
 from typing import List, Optional
+from datetime import datetime
+from sqlalchemy.orm import Session
 
-from app.schemas.question import Question, QuestionCreate
+from app.models.question_model import Question as QuestionModel
+from app.schemas.question import Question as QuestionSchema, QuestionCreate
 
-_questions: List[Question] = []
 
-
-def bulk_create_questions(question_creates: List[QuestionCreate]) -> List[Question]:
-    """
-    Save multiple questions at once.
-    """
-    saved: List[Question] = []
-
+def bulk_create_questions(
+    db: Session, question_creates: List[QuestionCreate]
+) -> List[QuestionSchema]:
+    db_objs: list[QuestionModel] = []
     for qc in question_creates:
-        question_id = len(_questions) + 1
-        now = datetime.utcnow()
-
-        q = Question(
-            id=question_id,
+        obj = QuestionModel(
             content_id=qc.content_id,
             topic=qc.topic,
             difficulty=qc.difficulty,
@@ -29,44 +22,35 @@ def bulk_create_questions(question_creates: List[QuestionCreate]) -> List[Questi
             answer_index=qc.answer_index,
             answer_bool=qc.answer_bool,
             is_verified=qc.is_verified,
-            created_at=now,
-            updated_at=now,
         )
-        _questions.append(q)
-        saved.append(q)
+        db.add(obj)
+        db_objs.append(obj)
 
-    return saved
+    db.commit()
+    for obj in db_objs:
+        db.refresh(obj)
 
-
-def list_all_questions() -> List[Question]:
-    return _questions
-
-
-def list_questions(verified: Optional[bool] = None) -> List[Question]:
-    if verified is None:
-        return _questions
-    return [q for q in _questions if q.is_verified == verified]
+    return [QuestionSchema.model_validate(o) for o in db_objs]
 
 
-def get_question(question_id: int) -> Optional[Question]:
-    """
-    Find a question by ID in the in-memory store.
-    """
-    for q in _questions:
-        if q.id == question_id:
-            return q
-    return None
+def list_questions(
+    db: Session, verified: Optional[bool] = None
+) -> List[QuestionSchema]:
+    q = db.query(QuestionModel)
+    if verified is not None:
+        q = q.filter(QuestionModel.is_verified == verified)
+    rows = q.order_by(QuestionModel.created_at.desc()).all()
+    return [QuestionSchema.model_validate(r) for r in rows]
 
 
-def set_verified(question_id: int, verified: bool = True) -> Optional[Question]:
-    """
-    Set is_verified flag for a question and update updated_at.
-    Returns the updated Question or None if not found.
-    """
-    q = get_question(question_id)
-    if q is None:
+def set_verified(
+    db: Session, question_id: int, verified: bool
+) -> Optional[QuestionSchema]:
+    obj = db.query(QuestionModel).filter(QuestionModel.id == question_id).first()
+    if obj is None:
         return None
-
-    q.is_verified = verified
-    q.updated_at = datetime.utcnow()
-    return q
+    obj.is_verified = verified
+    obj.updated_at = datetime.utcnow()
+    db.commit()
+    db.refresh(obj)
+    return QuestionSchema.model_validate(obj)
