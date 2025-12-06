@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from .routers import health
-from .routers import contents
+from .routers import contents, questions
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
@@ -28,6 +28,7 @@ app.add_middleware(
 # Include routers
 app.include_router(health.router)
 app.include_router(contents.router)
+app.include_router(questions.router)
 
 
 @app.get("/")
