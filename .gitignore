@@ -1,0 +1,73 @@
+#######################################
+# Python / FastAPI
+#######################################
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+*.db
+
+# Packages
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Caches
+.cache/
+.mypy_cache/
+.pytest_cache/
+coverage/
+
+#######################################
+# Environment Variables
+#######################################
+.env
+.env.*
+*.env.local
+
+#######################################
+# Logs
+#######################################
+*.log
+logs/
+log/
+nohup.out
+
+#######################################
+# Editor / IDE
+#######################################
+.vscode/
+.idea/
+*.swp
+*.swo
+
+#######################################
+# OS Files
+#######################################
+.DS_Store
+Thumbs.db
+
+#######################################
+# Docker
+#######################################
+# Ignore build output
+docker-build/
+# Local Docker configurations
+docker-compose.local.yml
+# Docker secrets
+*.docker.secret
+# Docker temp files
+.docker/
+# Docker Desktop Kubernetes
+.k8s/
+# Ignore volumes
+volumes/
+data/
+tmp/
